@@ -4,7 +4,7 @@ vim.pack.add { 'https://github.com/mfussenegger/nvim-lint' }
 
 local lint = require 'lint'
 lint.linters_by_ft = {
-  markdown = { 'markdownlint' }, -- Make sure to install `markdownlint` via mason / npm
+  -- markdown = { 'markdownlint' }, -- Install markdownlint before enabling it.
 }
 
 -- To allow other plugins to add linters to require('lint').linters_by_ft,
@@ -49,5 +49,23 @@ vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
     -- avoid superfluous noise, notably within the handy LSP pop-ups that
     -- describe the hovered symbol using Markdown.
     if vim.bo.modifiable then lint.try_lint() end
+  end,
+})
+
+-- dclint reads files from disk, so run it only after opening or saving Compose files.
+vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufWritePost' }, {
+  group = lint_augroup,
+  pattern = {
+    'compose.yml',
+    'compose.yaml',
+    'compose.*.yml',
+    'compose.*.yaml',
+    'docker-compose.yml',
+    'docker-compose.yaml',
+    'docker-compose.*.yml',
+    'docker-compose.*.yaml',
+  },
+  callback = function()
+    if vim.bo.modifiable then lint.try_lint 'dclint' end
   end,
 })
